@@ -109,7 +109,7 @@ function calc(){
   FIJ.concat(VAR).forEach(function(x){if(d.t.indexOf(x.id)>-1)base+=x.p});
   if(fx){streak=(prev&&addD(prev,1)===k)?streak+1:1;prev=k;last={k:k,s:streak}}else{streak=0;prev=null}
   var pts=Math.round(base*((fx&&streak>=3)?1.5:1))+(fx?5:0);
-  d.g.forEach(function(e){pts+=st(e.g)*MULT[e.p];var key=e.g+"|"+e.p;if(!seen[key]){seen[key]=1;pts+=5}});
+  d.g.forEach(function(e){pts+=st(e.g)*MULT[e.p]});
   var w=mon(k);wk[w]=wk[w]||{fx:0,v:{}};if(fx)wk[w].fx++;
   d.t.forEach(function(i){if(isVar(i))wk[w].v[i]=1});
   per[k]=pts;tot+=pts});
@@ -140,7 +140,7 @@ function render(){
  }else if(tab==="ges"){
   h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto.</div><div style=\"height:8px\"></div>";
   GES.forEach(function(g,i){if(i===5||i===6)return;h+='<div class="it" data-a="star" data-i="'+i+'"><span class="t">'+g+'</span><span class="st">'+stars(st(i))+"</span></div>"});
-  h+='<div class="mu">Multiplicadores: cole y otros x1, entreno x2, partido x3. La primera vez que haces un gesto en un sitio nuevo: +5.</div>';
+  h+='<div class="mu">Multiplicadores: cole y otros x1, entreno x2, partido x3.</div>';
  }else{
   h+="<h2>Premios</h2>";
   S.rewards.forEach(function(r,i){
