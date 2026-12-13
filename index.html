@@ -139,11 +139,12 @@ function calc(){
 }
 function render(){
  setLV();
- var c=calc(),av=c.tot-c.spent,lv=0;
- LV.forEach(function(l,i){if(c.tot>=l[0])lv=i});
- var nx=LV[lv+1],pct=nx?Math.min(100,Math.round((c.tot-LV[lv][0])/(nx[0]-LV[lv][0])*100)):100;
+ var c=calc(),mw=mon(ds(new Date())),wn=c.wk[mw],wtot=wn?wn.p+wn.bon:0,
+  wsp=S.red.filter(function(x){return mon(x.d)===mw}).reduce(function(a,x){return a+x.c},0),av=wtot-wsp,lv=0;
+ LV.forEach(function(l,i){if(wtot>=l[0])lv=i});
+ var nx=LV[lv+1],pct=nx?Math.min(100,Math.round((wtot-LV[lv][0])/(nx[0]-LV[lv][0])*100)):100;
  var today=ds(new Date()),sk=(c.last&&(c.last.k===today||c.last.k===addD(today,-1)))?c.last.s:0;
- $("#top").innerHTML='<div class="row"><div><div class="mu">Nivel</div><div class="lv">'+(LV[lv][2]?LV[lv][2]+' ':'')+LV[lv][1]+'</div></div><div class="big">'+av+'<small> pts</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="mu">'+(nx?"Faltan "+(nx[0]-c.tot)+" para "+nx[1]:"Nivel máximo")+" · Racha: "+sk+" días</div>";
+ $("#top").innerHTML='<div class="row"><div><div class="mu">Nivel · semana '+fdate(mw)+'</div><div class="lv">'+(LV[lv][2]?LV[lv][2]+' ':'')+LV[lv][1]+'</div></div><div class="big">'+av+'<small> pts</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="mu">'+(nx?"Faltan "+(nx[0]-wtot)+" para "+nx[1]:"Nivel máximo")+" · Reinicio el lunes · Racha: "+sk+" días</div>";
  $("#tabs").innerHTML=[["hoy","Hoy"],["sem","Semana"],["ges","Gestos"],["pre","Premios"]].map(function(t){return '<button data-a="tab" data-i="'+t[0]+'" class="'+(tab===t[0]?"sel":"")+'">'+t[1]+"</button>"}).join("");
  var h="";
  if(tab==="hoy"){
@@ -196,7 +197,7 @@ function render(){
   h+='<h2>Añadir gesto</h2><div class="ag"><input id="ng" type="text" maxlength="40" placeholder="Nombre del nuevo gesto" aria-label="Nombre del nuevo gesto"><button class="pr" style="width:auto" data-a="addgest">+ Añadir</button></div><div class="mu">Aparecerá en esta lista y en el desplegable de Hoy, con su casilla de enlace.</div>';
   h+='<div class="mu" style="margin-top:12px">Multiplicadores: cole y otros x1, entreno x2, partido x3.</div>';
  }else{
-  h+="<h2>Premios</h2>";
+  h+="<h2>Premios</h2><div class=\"mu\" style=\"margin-bottom:8px\">Los puntos y el nivel se reinician cada lunes. Los premios se canjean con los puntos de esta semana.</div>";
   S.rewards.forEach(function(r,i){
    h+='<div class="rw"><input data-a="rn" data-i="'+i+'" value="'+esc(r.n)+'" aria-label="Nombre del premio"><input data-a="rc" data-i="'+i+'" type="number" min="0" value="'+r.c+'" aria-label="Puntos"></div>';
    if(pend===i)h+='<div class="cf"><span>¿Canjear por '+r.c+' pts?</span><button class="sm pr" style="width:auto" data-a="yes">Sí</button><button class="sm" data-a="no">No</button></div>';
