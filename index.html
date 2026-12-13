@@ -43,6 +43,7 @@ select,input{font:inherit;color:var(--tx);background:var(--card);border:1px soli
 .lk a{flex:none;background:var(--ac);color:var(--on);text-decoration:none;font-weight:600;border-radius:10px;padding:8px 12px}
 .ag{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ag input{flex:1}
 .wk{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:12px;text-align:center}.wk .md{font-size:64px;line-height:1.1}.wk .big{color:var(--ac)}.dr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bd)}.dr:last-child{border-bottom:0}.dr.fu{opacity:.4}.bx{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}.md2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.ch{width:100%;height:auto;display:block}.ch .ln{stroke:var(--ac);fill:none;stroke-width:3;stroke-linejoin:round}.ch .pt{fill:var(--ac)}.ch .gl{stroke:var(--yl);stroke-dasharray:4 4;stroke-width:1}.ch .ax{stroke:var(--bd);stroke-width:1}.ch text{fill:var(--mu);font-size:10px}
 .vl{display:inline-block;margin:2px 0 8px;color:var(--ac);font-weight:600}
 </style></head><body>
 <div id="top"></div><div id="view"></div>
@@ -113,8 +114,8 @@ var $=function(s){return document.querySelector(s)};
 var DEF=[2,1,2,1,2,2,2,1,2,3,2,1,2];
 var st=function(g){return S.stars[g]||DEF[g]||1};
 var stars=function(n){return "★".repeat(n)+"☆".repeat(3-n)};
-var medalOf=function(p){var m=S.medals;return p>=m.o?"🥇":p>=m.s?"🥈":p>=m.b?"🥉":""};
-var medalName=function(p){var m=S.medals;return p>=m.o?"Oro":p>=m.s?"Plata":p>=m.b?"Bronce":"Sin medalla"};
+var medalOf=function(p){var m=S.lv;return p>=m.o?"🥇":p>=m.s?"🥈":p>=m.b?"🥉":""};
+var medalName=function(p){var m=S.lv;return p>=m.o?"Oro":p>=m.s?"Plata":p>=m.b?"Bronce":"Sin medalla"};
 var fdate=function(s){return pd(s).toLocaleDateString("es-ES",{day:"numeric",month:"short"})};
 var allG=function(){return GES.concat(S.custom.map(function(c){return c.n}))};
 var hid=function(i){if(i===5||i===6)return true;var c=S.custom[i-GES.length];return i>=GES.length&&!!(c&&c.h)};
@@ -159,7 +160,7 @@ function render(){
   h+='<div class="pv">+'+st(selG)*MULT[selP]+" pts</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
   d.g.forEach(function(e,i){h+='<div class="it" style="cursor:default"><span class="t">'+esc(allG()[e.g])+' <span class="mu">'+PL[e.p]+'</span></span><b>+'+st(e.g)*MULT[e.p]+'</b><button class="sm" data-a="delg" data-i="'+i+'" aria-label="Quitar">✕</button></div>'});
  }else if(tab==="sem"){
-  var ws=wcur,we=addD(ws,6),wd=c.wk[ws]||{p:0,bon:0,fx:0,v:{}},wt=wd.p+wd.bon,fin=today>=we,M=S.medals;
+  var ws=wcur,we=addD(ws,6),wd=c.wk[ws]||{p:0,bon:0,fx:0,v:{}},wt=wd.p+wd.bon,fin=today>=we,M=S.lv;
   var nxt=wt<M.b?["Bronce",M.b]:wt<M.s?["Plata",M.s]:wt<M.o?["Oro",M.o]:null;
   h+='<div class="nav"><button data-a="wprev" aria-label="Semana anterior">‹</button><div><b>'+fdate(ws)+' – '+fdate(we)+'</b></div><button data-a="wnext" aria-label="Semana siguiente"'+(ws>=mon(today)?" disabled":"")+'>›</button></div>';
   h+='<div class="wk"><div class="mu">'+(fin?"Resultado final":"Semana en curso")+'</div><div class="big">'+wt+'<small> pts</small></div>';
@@ -171,9 +172,24 @@ function render(){
   h+="</div><h2>Bonus de la semana</h2><div class=\"bx\">";
   h+='<div class="dr"><span>Fijos completos ('+(wd.fx||0)+'/5 días)</span><b>'+((wd.fx||0)>=5?"+10":"0")+'</b></div>';
   h+='<div class="dr"><span>Las 7 tareas probadas ('+Object.keys(wd.v||{}).length+'/'+VAR.length+')</span><b>'+((Object.keys(wd.v||{}).length===VAR.length)?"+5":"0")+'</b></div></div>';
-  var ks=Object.keys(c.wk).sort().reverse();
-  if(ks.length){h+="<h2>Historial</h2>";ks.forEach(function(w){var tt=c.wk[w].p+c.wk[w].bon,fn=today>=addD(w,6);h+='<div class="it" tabindex="0" role="button" data-a="wgo" data-i="'+w+'"><span class="t">'+fdate(w)+' – '+fdate(addD(w,6))+(fn?"":' <span class="mu">en curso</span>')+'</span><span>'+(medalOf(tt)||"")+'</span><b>'+tt+'</b></div>'})}
-  h+="<h2>Medallas</h2><div class=\"md2\"><span>🥉 Bronce desde</span><input data-a=\"mb\" data-i=\"b\" type=\"number\" min=\"0\" value=\""+M.b+"\"><span>🥈 Plata desde</span><input data-a=\"mb\" data-i=\"s\" type=\"number\" min=\"0\" value=\""+M.s+"\"><span>🥇 Oro desde</span><input data-a=\"mb\" data-i=\"o\" type=\"number\" min=\"0\" value=\""+M.o+"\"></div><div class=\"mu\" style=\"margin-top:6px\">Puntos totales de la semana (lunes a domingo, con bonus). Puedes cambiar los mínimos.</div>";
+  var ks=Object.keys(c.wk).sort();
+  if(ks.length){
+   var all=[],w0=ks[0],wn=mon(today);while(w0<=wn){all.push(w0);w0=addD(w0,7)}
+   var vals=all.map(function(w){return c.wk[w]?c.wk[w].p+c.wk[w].bon:0});
+   var vis=all.slice(-12),vv=vals.slice(-12),mx=Math.max.apply(null,vv.concat([S.lv.b]))*1.15||10;
+   var W=320,H=170,L=30,R=10,T=12,B=26,pw=W-L-R,ph=H-T-B,n=vis.length;
+   var X=function(i){return L+(n===1?pw/2:i*pw/(n-1))},Y=function(v){return T+ph-v/mx*ph};
+   var g='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Progresión de puntos por semana">';
+   [[S.lv.b,"🥉"],[S.lv.s,"🥈"],[S.lv.o,"🥇"]].forEach(function(m){if(m[0]<=mx)g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(m[0])+'" y2="'+Y(m[0])+'"/><text x="2" y="'+(Y(m[0])+4)+'">'+m[1]+'</text><text x="'+(W-R)+'" y="'+(Y(m[0])-3)+'" text-anchor="end">'+m[0]+'</text>'});
+   g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/>';
+   g+='<polyline class="ln" points="'+vv.map(function(v,i){return X(i)+","+Y(v)}).join(" ")+'"/>';
+   vv.forEach(function(v,i){g+='<circle class="pt" cx="'+X(i)+'" cy="'+Y(v)+'" r="4"/><text x="'+X(i)+'" y="'+(Y(v)-8)+'" text-anchor="middle">'+v+'</text><text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+fdate(vis[i]).replace(" ","")+'</text>'});
+   g+='</svg>';
+   h+='<h2>Progresión</h2><div class="bx" style="padding:10px">'+g+'<div class="mu">Puntos totales por semana (últimas 12). Las líneas son los niveles de Premios.</div></div>';
+   h+="<h2>Historial</h2>";
+   all.slice().reverse().forEach(function(w){var ww=c.wk[w],tt=ww?ww.p+ww.bon:0,fn=today>=addD(w,6),ds7=[];for(var q=0;q<7;q++)ds7.push(c.per[addD(w,q)]||0);
+    h+='<div class="it" tabindex="0" role="button" data-a="wgo" data-i="'+w+'"'+(w===wcur?' style="border-color:var(--ac)"':'')+'><span class="t">'+fdate(w)+' – '+fdate(addD(w,6))+(fn?"":' <span class="mu">en curso</span>')+'<br><span class="mu">L '+ds7.join(" · ")+' D</span></span><span style="font-size:22px">'+(medalOf(tt)||"")+'</span><b>'+tt+'</b></div>'})
+  }
  }else if(tab==="ges"){
   h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. Debajo de cada gesto puedes pegar el enlace de su vídeo.</div><div style=\"height:8px\"></div>";
   allG().forEach(function(g,i){if(hid(i))return;var u=S.links[i]||"";h+='<div class="it" data-a="star" data-i="'+i+'"><span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";h+='<div class="lk"><input data-a="lk" data-i="'+i+'" type="url" inputmode="url" placeholder="Enlace al vídeo de Drive" value="'+esc(u)+'" aria-label="Enlace del vídeo de '+esc(g)+'">'+(okUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">▶ Ver</a>':"")+(i>=GES.length?(pendG===i?'<button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Quitar</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>'):"")+"</div>"});
@@ -222,7 +238,6 @@ document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="sg"){selG=+t.value;render()}
  else if(t.dataset.a==="lk"){var v=t.value.trim();if(v)S.links[t.dataset.i]=v;else delete S.links[t.dataset.i];save();render()}
  else if(t.dataset.a==="lvl"){var lvv=Math.max(0,+t.value||0);S.lv[t.dataset.i]=lvv;S.lv.s=Math.max(S.lv.s,S.lv.b);S.lv.o=Math.max(S.lv.o,S.lv.s);save();render()}
- else if(t.dataset.a==="mb"){var mv=Math.max(0,+t.value||0);S.medals[t.dataset.i]=mv;save();render()}
  else if(t.dataset.a==="rn"){S.rewards[+t.dataset.i].n=t.value;save()}
  else if(t.dataset.a==="rc"){S.rewards[+t.dataset.i].c=Math.max(0,+t.value||0);save();render()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)pullCloud()});
