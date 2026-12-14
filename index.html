@@ -56,8 +56,8 @@ var GES=["Doble recorte","Yan Diomande","Pisar y estirar","Messi estático","De 
 var MULT={cole:1,otros:1,entreno:2,partido:3},PL={cole:"Cole",otros:"Otros",entreno:"Entreno",partido:"Partido"};
 var LV=[];
 function setLV(){var l=S.lv;LV=[[0,"Cantera",""],[l.b,"Juvenil","🥉"],[l.s,"Pro","🥈"],[l.o,"Crack","🥇"]]}
-var MAXV=3;
-var DEF_S={days:{},stars:{},rewards:[{n:"Premio pequeño",c:50},{n:"Premio mediano",c:150},{n:"Premio grande",c:400}],red:[],links:{},custom:[],rev:0,medals:{b:80,s:130,o:180},lv:{b:50,s:100,o:400}};
+var MAXV=3,FIRST=5;
+var DEF_S={days:{},stars:{},rewards:[{n:"Premio pequeño",c:50},{n:"Premio mediano",c:150},{n:"Premio grande",c:400}],red:[],links:{},custom:[],gn:{},gh:{},rev:0,medals:{b:80,s:130,o:180},lv:{b:50,s:100,o:400}};
 var S=JSON.parse(JSON.stringify(DEF_S));
 try{var r=localStorage.getItem("ct1");if(r)S=normState(JSON.parse(r))}catch(e){}
 if(typeof S.rev!=="number")S.rev=0;
@@ -65,12 +65,16 @@ S.medals=Object.assign({b:80,s:130,o:180},S.medals||{});
 S.lv=Object.assign({b:50,s:100,o:400},S.lv||{});
 if(!S.links||typeof S.links!=="object")S.links={};
 if(!Array.isArray(S.custom))S.custom=[];
+if(!S.gn||typeof S.gn!=="object")S.gn={};
+if(!S.gh||typeof S.gh!=="object")S.gh={};
 function normState(obj){
  var m=Object.assign(JSON.parse(JSON.stringify(DEF_S)),obj||{});
  m.days=m.days||{};Object.keys(m.days).forEach(function(k){var d=m.days[k]||{};d.t=Array.isArray(d.t)?d.t:[];d.g=Array.isArray(d.g)?d.g:[];m.days[k]=d});m.stars=m.stars||{};m.links=(m.links&&typeof m.links==="object")?m.links:{};
  m.rewards=Array.isArray(m.rewards)?m.rewards:JSON.parse(JSON.stringify(DEF_S.rewards));
  m.red=Array.isArray(m.red)?m.red:[];
  m.custom=Array.isArray(m.custom)?m.custom:[];
+ m.gn=(m.gn&&typeof m.gn==="object")?m.gn:{};
+ m.gh=(m.gh&&typeof m.gh==="object")?m.gh:{};
  m.rev=typeof m.rev==="number"?m.rev:0;
  m.medals=Object.assign({b:80,s:130,o:180},m.medals||{});
  m.lv=Object.assign({b:50,s:100,o:400},m.lv||{});
@@ -117,25 +121,26 @@ var stars=function(n){return "★".repeat(n)+"☆".repeat(3-n)};
 var medalOf=function(p){var m=S.lv;return p>=m.o?"🥇":p>=m.s?"🥈":p>=m.b?"🥉":""};
 var medalName=function(p){var m=S.lv;return p>=m.o?"Oro":p>=m.s?"Plata":p>=m.b?"Bronce":"Sin medalla"};
 var fdate=function(s){return pd(s).toLocaleDateString("es-ES",{day:"numeric",month:"short"})};
-var allG=function(){return GES.concat(S.custom.map(function(c){return c.n}))};
-var hid=function(i){if(i===5||i===6)return true;var c=S.custom[i-GES.length];return i>=GES.length&&!!(c&&c.h)};
+var allG=function(){return GES.map(function(g,i){return (S.gn&&S.gn[i])||g}).concat(S.custom.map(function(c){return c.n}))};
+var hid=function(i){if(i===5||i===6)return true;if(S.gh&&S.gh[i])return true;var c=S.custom[i-GES.length];return i>=GES.length&&!!(c&&c.h)};
+var firstVis=function(){var n=allG().length;for(var i=0;i<n;i++)if(!hid(i))return i;return 0};
 var okUrl=function(u){return /^https?:\/\//i.test(u||"")};
 var isVar=function(i){return VAR.some(function(v){return v.id===i})};
-var tab="hoy",cur=ds(new Date()),wcur=mon(ds(new Date())),selG=0,selP="entreno",pend=null,pendG=null;
+var tab="hoy",cur=ds(new Date()),wcur=mon(ds(new Date())),selG=0,selP="entreno",pend=null,pendG=null,editG=null;
 function wr(k){return S.days[k]||(S.days[k]={t:[],g:[]})}
 function calc(){
- var keys=Object.keys(S.days).sort(),tot=0,streak=0,prev=null,wk={},seen={},per={},last=null,bon=0;
+ var keys=Object.keys(S.days).sort(),tot=0,streak=0,prev=null,wk={},seen={},per={},last=null,bon=0,seenG={},fi={};
  keys.forEach(function(k){
   var d=S.days[k],fx=FIJ.every(function(f){return d.t.indexOf(f.id)>-1}),base=0;
   FIJ.concat(VAR).forEach(function(x){if(d.t.indexOf(x.id)>-1)base+=x.p});
   if(fx){streak=(prev&&addD(prev,1)===k)?streak+1:1;prev=k;last={k:k,s:streak}}else{streak=0;prev=null}
   var pts=Math.round(base*((fx&&streak>=3)?1.5:1))+(fx?5:0);
-  d.g.forEach(function(e){pts+=st(e.g)*MULT[e.p]});
+  d.g.forEach(function(e,gi){pts+=st(e.g)*MULT[e.p];if(!seenG[e.g]){seenG[e.g]=k;pts+=FIRST;fi[k+"#"+gi]=1}});
   var w=mon(k);wk[w]=wk[w]||{fx:0,v:{},p:0,bon:0};wk[w].p+=pts;if(fx)wk[w].fx++;
   d.t.forEach(function(i){if(isVar(i))wk[w].v[i]=1});
   per[k]=pts;tot+=pts});
  Object.keys(wk).forEach(function(w){var b=0;if(wk[w].fx>=5)b+=10;if(Object.keys(wk[w].v).length===VAR.length)b+=5;wk[w].bon=b;bon+=b});
- return{tot:tot+bon,spent:S.red.reduce(function(a,x){return a+x.c},0),per:per,last:last,wk:wk}
+ return{tot:tot+bon,spent:S.red.reduce(function(a,x){return a+x.c},0),per:per,last:last,wk:wk,fd:seenG,fi:fi}
 }
 function render(){
  setLV();
@@ -156,10 +161,10 @@ function render(){
   h+='<div class="mu">Cumplir los dos: +5 y suma racha. Con 3 días seguidos, las tareas valen x1,5.</div>';
   h+="<h2>Hoy toca ("+nv+"/"+MAXV+")</h2>";
   VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+v.n+"</span><b>+"+v.p+"</b></div>"});
-  h+="<h2>Gestos</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
+  if(hid(selG))selG=firstVis();h+="<h2>Gestos</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
   if(okUrl(S.links[selG]))h+='<a class="vl" href="'+esc(S.links[selG])+'" target="_blank" rel="noopener">▶ Ver vídeo del gesto</a>';h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
-  h+='<div class="pv">+'+st(selG)*MULT[selP]+" pts</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
-  d.g.forEach(function(e,i){h+='<div class="it" style="cursor:default"><span class="t">'+esc(allG()[e.g])+' <span class="mu">'+PL[e.p]+'</span></span><b>+'+st(e.g)*MULT[e.p]+'</b><button class="sm" data-a="delg" data-i="'+i+'" aria-label="Quitar">✕</button></div>'});
+  var fb=(!c.fd[selG]||cur<c.fd[selG])?FIRST:0;h+='<div class="pv">+'+(st(selG)*MULT[selP]+fb)+" pts"+(fb?' <span class="mu">(incluye +'+FIRST+' por primera vez)</span>':"")+"</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
+  d.g.forEach(function(e,i){var f1=c.fi[cur+"#"+i]?FIRST:0;h+='<div class="it" style="cursor:default"><span class="t">'+esc(allG()[e.g])+' <span class="mu">'+PL[e.p]+(f1?' · ¡1ª vez! +'+FIRST:'')+'</span></span><b>+'+(st(e.g)*MULT[e.p]+f1)+'</b><button class="sm" data-a="delg" data-i="'+i+'" aria-label="Quitar">✕</button></div>'});
  }else if(tab==="sem"){
   var ws=wcur,we=addD(ws,6),wd=c.wk[ws]||{p:0,bon:0,fx:0,v:{}},wt=wd.p+wd.bon,fin=today>=we,M=S.lv;
   var nxt=wt<M.b?["Bronce",M.b]:wt<M.s?["Plata",M.s]:wt<M.o?["Oro",M.o]:null;
@@ -192,8 +197,11 @@ function render(){
     h+='<div class="it" tabindex="0" role="button" data-a="wgo" data-i="'+w+'"'+(w===wcur?' style="border-color:var(--ac)"':'')+'><span class="t">'+fdate(w)+' – '+fdate(addD(w,6))+(fn?"":' <span class="mu">en curso</span>')+'<br><span class="mu">L '+ds7.join(" · ")+' D</span></span><span style="font-size:22px">'+(medalOf(tt)||"")+'</span><b>'+tt+'</b></div>'})
   }
  }else if(tab==="ges"){
-  h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. Debajo de cada gesto puedes pegar el enlace de su vídeo.</div><div style=\"height:8px\"></div>";
-  allG().forEach(function(g,i){if(hid(i))return;var u=S.links[i]||"";h+='<div class="it" data-a="star" data-i="'+i+'"><span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";h+='<div class="lk"><input data-a="lk" data-i="'+i+'" type="url" inputmode="url" placeholder="Enlace al vídeo de Drive" value="'+esc(u)+'" aria-label="Enlace del vídeo de '+esc(g)+'">'+(okUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">▶ Ver</a>':"")+(i>=GES.length?(pendG===i?'<button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Quitar</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>'):"")+"</div>"});
+  h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. La primera vez que apuntes un gesto ganas +5 pts extra. Con ✎ cambias el nombre y con ✕ lo quitas (los puntos ya apuntados se mantienen). Debajo puedes pegar el enlace de su vídeo.</div><div style=\"height:8px\"></div>";
+  allG().forEach(function(g,i){if(hid(i))return;var u=S.links[i]||"";
+   if(editG===i)h+='<div class="ag"><input id="eg" type="text" maxlength="40" value="'+esc(g)+'" aria-label="Nuevo nombre del gesto"><button class="sm pr" style="width:auto" data-a="saveg" data-i="'+i+'">Guardar</button><button class="sm" data-a="noeg">No</button></div>';
+   else h+='<div class="it" data-a="star" data-i="'+i+'"><span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";
+   h+='<div class="lk"><input data-a="lk" data-i="'+i+'" type="url" inputmode="url" placeholder="Enlace al vídeo de Drive" value="'+esc(u)+'" aria-label="Enlace del vídeo de '+esc(g)+'">'+(okUrl(u)?'<a href="'+esc(u)+'" target="_blank" rel="noopener">▶ Ver</a>':"")+(pendG===i?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Sí</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="editg" data-i="'+i+'" aria-label="Editar gesto">✎</button><button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>')+"</div>"});
   h+='<h2>Añadir gesto</h2><div class="ag"><input id="ng" type="text" maxlength="40" placeholder="Nombre del nuevo gesto" aria-label="Nombre del nuevo gesto"><button class="pr" style="width:auto" data-a="addgest">+ Añadir</button></div><div class="mu">Aparecerá en esta lista y en el desplegable de Hoy, con su casilla de enlace.</div>';
   h+='<div class="mu" style="margin-top:12px">Multiplicadores: cole y otros x1, entreno x2, partido x3.</div>';
  }else{
@@ -208,9 +216,10 @@ function render(){
   if(S.red.length){h+="<h2>Canjeados</h2>";S.red.slice().reverse().forEach(function(x){h+='<div class="mu">'+esc(x.n)+" · "+x.c+" pts · "+x.d+"</div>"})}
  }
  $("#view").innerHTML=h;
+ if(tab==="ges"&&editG!==null){var eg=$("#eg");if(eg){eg.focus();eg.select()}}
 }
 function act(a,i){
- if(a==="tab"){tab=i;pend=null;pendG=null}
+ if(a==="tab"){tab=i;pend=null;pendG=null;editG=null}
  else if(a==="prev")cur=addD(cur,-1);
  else if(a==="next"){if(cur<ds(new Date()))cur=addD(cur,1)}
  else if(a==="t"){var d=wr(cur),x=d.t.indexOf(i);if(x>-1)d.t.splice(x,1);else if(!isVar(i)||d.t.filter(isVar).length<MAXV)d.t.push(i)}
@@ -218,7 +227,7 @@ function act(a,i){
  else if(a==="wnext"){if(wcur<mon(ds(new Date())))wcur=addD(wcur,7)}
  else if(a==="wgo")wcur=i;
  else if(a==="pl")selP=i;
- else if(a==="addg")wr(cur).g.push({g:selG,p:selP});
+ else if(a==="addg"){if(hid(selG))return;wr(cur).g.push({g:selG,p:selP})}
  else if(a==="delg")wr(cur).g.splice(+i,1);
  else if(a==="star")S.stars[i]=st(+i)%3+1;
  else if(a==="red")pend=+i;
@@ -226,14 +235,18 @@ function act(a,i){
  else if(a==="yes"){var r=S.rewards[pend];S.red.push({n:r.n,c:r.c,d:ds(new Date())});pend=null}
  else if(a==="delr"){S.rewards.splice(+i,1);pend=null}
  else if(a==="addgest"){var inp=$("#ng"),nm=inp?inp.value.trim():"";if(!nm)return;S.custom.push({n:nm,h:0})}
- else if(a==="delgest")pendG=+i;
+ else if(a==="delgest"){pendG=+i;editG=null}
+ else if(a==="editg"){editG=+i;pendG=null}
+ else if(a==="noeg")editG=null;
+ else if(a==="saveg"){var inp2=$("#eg"),nn=inp2?inp2.value.trim():"";if(!nn)return;var g2=+i;if(g2>=GES.length){if(S.custom[g2-GES.length])S.custom[g2-GES.length].n=nn}else S.gn[g2]=nn;editG=null}
  else if(a==="nog")pendG=null;
- else if(a==="yesg"){var ci=+i-GES.length;if(S.custom[ci])S.custom[ci].h=1;if(selG===+i)selG=0;pendG=null}
+ else if(a==="yesg"){S.gh[+i]=1;if(selG===+i)selG=firstVis();pendG=null}
  else if(a==="addr")S.rewards.push({n:"Nuevo premio",c:100});
  save();render();
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled||b.tagName==="INPUT")return;act(b.dataset.a,b.dataset.i)});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="ng"){e.preventDefault();act("addgest");return}
+ if(e.key==="Enter"&&e.target.id==="eg"){e.preventDefault();act("saveg",editG);return}
  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("it")&&e.target.dataset.a){e.preventDefault();act(e.target.dataset.a,e.target.dataset.i)}});
 document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="sg"){selG=+t.value;render()}
