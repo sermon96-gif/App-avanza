@@ -126,8 +126,10 @@ function pullCloud(){
    }
    var rem=normState(remote);
    if(rem.rev>(S.rev||0)){
+    var loc=S.links||{},lost=false;
     S=rem;
-    saveLocal();
+    Object.keys(loc).forEach(function(k){if(!S.links[k]){S.links[k]=loc[k];lost=true}});
+    if(lost){S.rev=(rem.rev||0)+1;saveLocal();pushCloud()}else saveLocal();
     render();
    }else if((S.rev||0)>rem.rev){
     pushCloud();
