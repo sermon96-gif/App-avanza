@@ -104,6 +104,7 @@ function normState(obj){
  m.ct=Array.isArray(m.ct)?m.ct:[];
  m.th=(m.th&&typeof m.th==="object")?m.th:{};
  m.nt=(m.nt&&typeof m.nt==="object")?m.nt:{};
+ ["days","stars","links","gn","gh","tn","tp","th","nt"].forEach(function(k){var x=m[k];if(Array.isArray(x)){var o={};x.forEach(function(v,i){if(v!=null)o[i]=v});m[k]=o}});
  return m;
 }
 function saveLocal(){try{localStorage.setItem("ct1",JSON.stringify(S))}catch(e){}}
