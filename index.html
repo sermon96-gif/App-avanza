@@ -40,6 +40,7 @@ select,input{font:inherit;color:var(--tx);background:var(--card);border:1px soli
 .cf{display:flex;gap:8px;align-items:center;margin-top:8px}
 .lk{display:flex;gap:8px;align-items:center;margin:-2px 0 12px}
 .lk input{flex:1;font-size:14px;padding:8px 10px}
+.lk.e{margin:-4px 0 10px}
 .lk a{flex:none;background:var(--ac);color:var(--on);text-decoration:none;font-weight:600;border-radius:10px;padding:8px 12px}
 .ag{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ag input{flex:1}
 .wk{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:12px;text-align:center}.wk .md{font-size:64px;line-height:1.1}.wk .big{color:var(--ac)}.dr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bd)}.dr:last-child{border-bottom:0}.dr.fu{opacity:.4}.bx{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}.md2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
@@ -125,8 +126,12 @@ var allG=function(){return GES.map(function(g,i){return (S.gn&&S.gn[i])||g}).con
 var hid=function(i){if(i===5||i===6)return true;if(S.gh&&S.gh[i])return true;var c=S.custom[i-GES.length];return i>=GES.length&&!!(c&&c.h)};
 var firstVis=function(){var n=allG().length;for(var i=0;i<n;i++)if(!hid(i))return i;return 0};
 var okUrl=function(u){return /^https?:\/\//i.test(u||"")};
+function tlk(id){var k="t_"+id,u=S.links[k]||"";
+ if(editL===id)return '<div class="lk"><input id="el" data-a="lk" data-i="'+k+'" type="url" inputmode="url" placeholder="Enlace al vídeo de Drive" value="'+esc(u)+'" aria-label="Enlace del vídeo"><button class="sm pr" style="width:auto" data-a="okl">Listo</button></div>';
+ if(okUrl(u))return '<div class="lk"><a href="'+esc(u)+'" target="_blank" rel="noopener">▶ Ver vídeo</a><button class="sm" data-a="el" data-i="'+id+'" aria-label="Editar enlace del vídeo">✎</button></div>';
+ return '<div class="lk e"><button class="sm" data-a="el" data-i="'+id+'">🎬 Añadir vídeo</button></div>'}
 var isVar=function(i){return VAR.some(function(v){return v.id===i})};
-var tab="hoy",cur=ds(new Date()),wcur=mon(ds(new Date())),selG=0,selP="entreno",pend=null,pendG=null,editG=null;
+var tab="hoy",cur=ds(new Date()),wcur=mon(ds(new Date())),selG=0,selP="entreno",pend=null,pendG=null,editG=null,editL=null;
 function wr(k){return S.days[k]||(S.days[k]={t:[],g:[]})}
 function calc(){
  var keys=Object.keys(S.days).sort(),tot=0,streak=0,prev=null,wk={},seen={},per={},last=null,bon=0,seenG={},fi={};
@@ -157,10 +162,10 @@ function render(){
   var lab=cur===today?"Hoy":pd(cur).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"short"});
   h+='<div class="nav"><button data-a="prev" aria-label="Día anterior">‹</button><div><b>'+lab+'</b> <span class="mu">+'+(c.per[cur]||0)+' pts</span></div><button data-a="next" aria-label="Día siguiente"'+(cur>=today?" disabled":"")+'>›</button></div>';
   h+="<h2>Fijos del día</h2>";
-  FIJ.forEach(function(f){var on=d.t.indexOf(f.id)>-1;h+='<div class="it'+(on?" on":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+f.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+f.n+"</span><b>+"+f.p+"</b></div>"});
+  FIJ.forEach(function(f){var on=d.t.indexOf(f.id)>-1;h+='<div class="it'+(on?" on":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+f.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+f.n+"</span><b>+"+f.p+"</b></div>"+tlk(f.id)});
   h+='<div class="mu">Cumplir los dos: +5 y suma racha. Con 3 días seguidos, las tareas valen x1,5.</div>';
   h+="<h2>Hoy toca ("+nv+"/"+MAXV+")</h2>";
-  VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+v.n+"</span><b>+"+v.p+"</b></div>"});
+  VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+v.n+"</span><b>+"+v.p+"</b></div>"+tlk(v.id)});
   if(hid(selG))selG=firstVis();h+="<h2>Gestos</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
   if(okUrl(S.links[selG]))h+='<a class="vl" href="'+esc(S.links[selG])+'" target="_blank" rel="noopener">▶ Ver vídeo del gesto</a>';h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
   var fb=(!c.fd[selG]||cur<c.fd[selG])?FIRST:0;h+='<div class="pv">+'+(st(selG)*MULT[selP]+fb)+" pts"+(fb?' <span class="mu">(incluye +'+FIRST+' por primera vez)</span>':"")+"</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
@@ -219,7 +224,7 @@ function render(){
  if(tab==="ges"&&editG!==null){var eg=$("#eg");if(eg){eg.focus();eg.select()}}
 }
 function act(a,i){
- if(a==="tab"){tab=i;pend=null;pendG=null;editG=null}
+ if(a==="tab"){tab=i;pend=null;pendG=null;editG=null;editL=null}
  else if(a==="prev")cur=addD(cur,-1);
  else if(a==="next"){if(cur<ds(new Date()))cur=addD(cur,1)}
  else if(a==="t"){var d=wr(cur),x=d.t.indexOf(i);if(x>-1)d.t.splice(x,1);else if(!isVar(i)||d.t.filter(isVar).length<MAXV)d.t.push(i)}
@@ -242,15 +247,19 @@ function act(a,i){
  else if(a==="nog")pendG=null;
  else if(a==="yesg"){S.gh[+i]=1;if(selG===+i)selG=firstVis();pendG=null}
  else if(a==="addr")S.rewards.push({n:"Nuevo premio",c:100});
+ else if(a==="el")editL=i;
+ else if(a==="okl")editL=null;
  save();render();
+ if(a==="el"){var e1=$("#el");if(e1)e1.focus()}
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled||b.tagName==="INPUT")return;act(b.dataset.a,b.dataset.i)});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="ng"){e.preventDefault();act("addgest");return}
+ if(e.key==="Enter"&&e.target.id==="el"){e.preventDefault();e.target.blur();act("okl");return}
  if(e.key==="Enter"&&e.target.id==="eg"){e.preventDefault();act("saveg",editG);return}
  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("it")&&e.target.dataset.a){e.preventDefault();act(e.target.dataset.a,e.target.dataset.i)}});
 document.addEventListener("change",function(e){var t=e.target;
  if(t.id==="sg"){selG=+t.value;render()}
- else if(t.dataset.a==="lk"){var v=t.value.trim();if(v)S.links[t.dataset.i]=v;else delete S.links[t.dataset.i];save();render()}
+ else if(t.dataset.a==="lk"){var v=t.value.trim();if(v)S.links[t.dataset.i]=v;else delete S.links[t.dataset.i];save();if(t.id!=="el")render()}
  else if(t.dataset.a==="lvl"){var lvv=Math.max(0,+t.value||0);S.lv[t.dataset.i]=lvv;S.lv.s=Math.max(S.lv.s,S.lv.b);S.lv.o=Math.max(S.lv.o,S.lv.s);save();render()}
  else if(t.dataset.a==="rn"){S.rewards[+t.dataset.i].n=t.value;save()}
  else if(t.dataset.a==="rc"){S.rewards[+t.dataset.i].c=Math.max(0,+t.value||0);save();render()}});
