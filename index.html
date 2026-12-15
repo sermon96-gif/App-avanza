@@ -116,6 +116,7 @@ function save(){
  pushCloud();
 }
 function pullCloud(){
+ var fa=document.activeElement;if(fa&&fa.tagName==="INPUT"&&fa.dataset&&fa.dataset.a)return;
  fetch(FB_URL+"?t="+Date.now(),{cache:"no-store"})
   .then(function(res){return res.ok?res.json():null})
   .then(function(remote){
@@ -311,7 +312,7 @@ function act(a,i){
  fromAct=true;save();render();fromAct=false;
  if(a==="el"){var e1=$("#el");if(e1)e1.focus()}
 }
-document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled||b.tagName==="INPUT"||b.tagName==="TEXTAREA")return;act(b.dataset.a,b.dataset.i)});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled||b.tagName==="INPUT"||b.tagName==="TEXTAREA")return;var ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&ae.dataset&&ae.dataset.a)ae.blur();act(b.dataset.a,b.dataset.i)});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="ng"){e.preventDefault();act("addgest");return}
  if(e.key==="Enter"&&e.target.id==="nt"){e.preventDefault();act("addt");return}
  if(e.key==="Enter"&&e.target.id==="el"){e.preventDefault();e.target.blur();act("okl");return}
@@ -326,7 +327,9 @@ document.addEventListener("change",function(e){var t=e.target;
  else if(t.dataset.a==="lvl"){var lvv=Math.max(0,+t.value||0);S.lv[t.dataset.i]=lvv;S.lv.s=Math.max(S.lv.s,S.lv.b);S.lv.o=Math.max(S.lv.o,S.lv.s);save();render()}
  else if(t.dataset.a==="rn"){S.rewards[+t.dataset.i].n=t.value;save()}
  else if(t.dataset.a==="rc"){S.rewards[+t.dataset.i].c=Math.max(0,+t.value||0);save();render()}});
-document.addEventListener("visibilitychange",function(){if(!document.hidden)pullCloud()});
+var lkT=null;
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.a==="lk"){var v=t.value.trim();if(v)S.links[t.dataset.i]=v;else delete S.links[t.dataset.i];clearTimeout(lkT);lkT=setTimeout(function(){save()},500)}});
+document.addEventListener("visibilitychange",function(){if(document.hidden){var ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&ae.dataset&&ae.dataset.a)ae.blur()}else pullCloud()});
 setInterval(pullCloud,6000);
 var MSG=["¿Estás preparado para lograr tu sueño?","Los cracks se hacen entrenando cuando nadie mira.","Hoy, un poquito mejor que ayer. ¡Vamos!","Cada regate empieza con un intento. ¡Atrévete!","El talento abre la puerta; el esfuerzo te hace entrar.","Pequeños pasos cada día, grandes sueños.","Un crack no se rinde: se levanta y lo vuelve a intentar.","Tu futuro se entrena hoy.","La constancia es lo que separa a los mejores.","¿Listo para sumar puntos y subir de nivel?"];
 function welcome(){
