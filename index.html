@@ -161,10 +161,13 @@ var PH={},phT=0,phBusy=0;
 try{PH=JSON.parse(localStorage.getItem("ct_ph")||"{}")||{}}catch(e){PH={}}
 function phSave(){try{localStorage.setItem("ct_ph",JSON.stringify(PH))}catch(e){}}
 function phImg(k,c){return PH[k]?'<img class="'+c+'" src="'+esc(PH[k])+'" alt="">':""}
-function phPut(k,v){phBusy++;fetch(FB_PH+"/"+k+".json",{method:v?"PUT":"DELETE",headers:{"Content-Type":"application/json"},body:v?JSON.stringify(v):undefined}).catch(function(){}).then(function(){phBusy--})}
-function phDel(k){delete PH[k];phSave();phPut(k,null)}
+function phPut(k,v){phBusy++;fetch(FB_PH+"/"+k+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)}).catch(function(){}).then(function(){phBusy--})}
+function phDel(k){delete PH[k];phSave();phPut(k,"")}
 function phFile(k,f){if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,320/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var u=c.toDataURL("image/jpeg",0.72);PH[k]=u;phSave();phPut(k,u);render()};im.src=rd.result};rd.readAsDataURL(f)}
-function phLoad(){phT=Date.now();if(phBusy>0)return;fetch(FB_PH+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():undefined}).then(function(rm){if(rm===undefined||phBusy>0)return;rm=(rm&&typeof rm==="object")?rm:{};if(JSON.stringify(rm)===JSON.stringify(PH))return;PH=rm;phSave();var fa=document.activeElement;if(!(fa&&fa.tagName==="INPUT"&&fa.dataset&&fa.dataset.a))render()}).catch(function(){})}
+function phLoad(){phT=Date.now();if(phBusy>0)return;fetch(FB_PH+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():undefined}).then(function(rm){if(rm===undefined||phBusy>0)return;rm=(rm&&typeof rm==="object")?rm:{};var ch=false;
+ Object.keys(rm).forEach(function(k){var v=rm[k];if(v===""){if(PH[k]){delete PH[k];ch=true}}else if(typeof v==="string"&&v.indexOf("data:image")===0&&PH[k]!==v){PH[k]=v;ch=true}});
+ Object.keys(PH).forEach(function(k){if(!(k in rm))phPut(k,PH[k])});
+ if(ch){phSave();var fa=document.activeElement;if(!(fa&&fa.tagName==="INPUT"&&fa.dataset&&fa.dataset.a))render()}}).catch(function(){})}
 function lks(k){var v=S.links[k];if(Array.isArray(v))return v.filter(function(x){return typeof x==="string"&&x});return(typeof v==="string"&&v)?[v]:[]}
 function setLks(k,a){if(!a.length)delete S.links[k];else S.links[k]=a.length===1?a[0]:a}
 function colL(k){var a=[],f=0;document.querySelectorAll('input[data-a="lk"]').forEach(function(t){if(t.dataset.i===String(k)){f++;var v=t.value.trim();if(v)a.push(v)}});if(!f)return;setLks(k,a);XL[k]=0}
