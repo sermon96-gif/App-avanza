@@ -38,9 +38,9 @@ select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border
 .rw{display:grid;grid-template-columns:1fr 80px;gap:8px;margin-bottom:6px}
 .sm{padding:6px 10px;font-size:14px}
 .cf{display:flex;gap:8px;align-items:center;margin-top:8px}
-.lk{display:flex;gap:8px;align-items:center;margin:-2px 0 12px}
+.lk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-2px 0 12px}
 .lk input{flex:1;font-size:14px;padding:8px 10px}
-.lk.e{margin:-4px 0 10px;flex-wrap:wrap}.lk.m{margin-bottom:6px}.vb{margin:8px 0 4px}
+.lk.e{margin:-4px 0 10px;flex-wrap:wrap}.lk.m{margin-bottom:6px}.vb{margin:8px 0 4px}.ph{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none}.phb{display:block;width:100%;height:190px;object-fit:cover;border-radius:12px;margin:6px 0 8px}.bt{display:inline-block;background:var(--card);border:1px solid var(--bd);border-radius:10px;cursor:pointer}
 .lk a{flex:none;background:var(--ac);color:var(--on);text-decoration:none;font-weight:600;border-radius:10px;padding:8px 12px}
 .ag{display:flex;gap:8px;align-items:center;margin-bottom:8px}.ag input{flex:1}
 .wk{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-top:12px;text-align:center}.wk .md{font-size:64px;line-height:1.1}.wk .big{color:var(--ac)}.dr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bd)}.dr:last-child{border-bottom:0}.dr.fu{opacity:.4}.bx{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px}.md2{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
@@ -156,6 +156,15 @@ var hid=function(i){if(i===5||i===6)return true;if(S.gh&&S.gh[i])return true;var
 var firstVis=function(){var n=allG().length;for(var i=0;i<n;i++)if(!hid(i))return i;return 0};
 var okUrl=function(u){return /^https?:\/\//i.test(u||"")};
 var XL={};
+var FB_PH="https://avanza-4ca5a-default-rtdb.europe-west1.firebasedatabase.app/fotos";
+var PH={},phT=0,phBusy=0;
+try{PH=JSON.parse(localStorage.getItem("ct_ph")||"{}")||{}}catch(e){PH={}}
+function phSave(){try{localStorage.setItem("ct_ph",JSON.stringify(PH))}catch(e){}}
+function phImg(k,c){return PH[k]?'<img class="'+c+'" src="'+esc(PH[k])+'" alt="">':""}
+function phPut(k,v){phBusy++;fetch(FB_PH+"/"+k+".json",{method:v?"PUT":"DELETE",headers:{"Content-Type":"application/json"},body:v?JSON.stringify(v):undefined}).catch(function(){}).then(function(){phBusy--})}
+function phDel(k){delete PH[k];phSave();phPut(k,null)}
+function phFile(k,f){if(!f)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var sc=Math.min(1,320/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);var u=c.toDataURL("image/jpeg",0.72);PH[k]=u;phSave();phPut(k,u);render()};im.src=rd.result};rd.readAsDataURL(f)}
+function phLoad(){phT=Date.now();if(phBusy>0)return;fetch(FB_PH+".json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():undefined}).then(function(rm){if(rm===undefined||phBusy>0)return;rm=(rm&&typeof rm==="object")?rm:{};if(JSON.stringify(rm)===JSON.stringify(PH))return;PH=rm;phSave();var fa=document.activeElement;if(!(fa&&fa.tagName==="INPUT"&&fa.dataset&&fa.dataset.a))render()}).catch(function(){})}
 function lks(k){var v=S.links[k];if(Array.isArray(v))return v.filter(function(x){return typeof x==="string"&&x});return(typeof v==="string"&&v)?[v]:[]}
 function setLks(k,a){if(!a.length)delete S.links[k];else S.links[k]=a.length===1?a[0]:a}
 function colL(k){var a=[],f=0;document.querySelectorAll('input[data-a="lk"]').forEach(function(t){if(t.dataset.i===String(k)){f++;var v=t.value.trim();if(v)a.push(v)}});if(!f)return;setLks(k,a);XL[k]=0}
@@ -166,6 +175,7 @@ function tlk(x){var id=x.id,k="t_"+id,ls=lks(k),nl=(id==="dor");
   var r='<div class="bx" style="padding:10px;margin:-2px 0 12px"><div class="md2"><span>Nombre</span><input id="el" data-a="tn" data-i="'+id+'" type="text" maxlength="40" value="'+esc(x.n)+'" aria-label="Nombre de la actividad"><span>Puntos</span><input data-a="tp" data-i="'+id+'" type="number" min="0" value="'+x.p+'" aria-label="Puntos">';
   r+='</div>';
   if(!nl)r+='<div class="mu vb">Vídeos</div>'+lkRows(k,"")+'<button class="sm" data-a="addlk" data-i="'+k+'">+ Otro vídeo</button>';
+  r+='<div class="mu vb">Foto</div>'+phImg(k,"phb")+'<div class="cf" style="margin-top:0"><label class="sm bt">'+(PH[k]?"📷 Cambiar foto":"📷 Añadir foto")+'<input type="file" accept="image/*" data-ph="'+k+'" hidden></label>'+(PH[k]?'<button class="sm" data-a="delph" data-i="'+k+'">Quitar foto</button>':"")+'</div>';
   r+='<div class="cf"><button class="sm pr" style="width:auto" data-a="okl">Listo</button>';
   r+=(pendT===id?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yest" data-i="'+id+'">Sí</button><button class="sm" data-a="not">No</button>':'<button class="sm" data-a="delt" data-i="'+id+'">Quitar</button>');
   return r+'</div></div>'}
@@ -223,14 +233,14 @@ function render(){
   var lab=cur===today?"Hoy":pd(cur).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"short"});
   h+='<div class="nav"><button data-a="prev" aria-label="Día anterior">‹</button><div><b>'+lab+'</b> <span class="mu">+'+(c.per[cur]||0)+' pts</span></div><button data-a="next" aria-label="Día siguiente"'+(cur>=today?" disabled":"")+'>›</button></div>';
   h+="<h2>Fijos del día</h2>";
-  FIJ.forEach(function(f){var on=d.t.indexOf(f.id)>-1;h+='<div class="it'+(on?" on":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+f.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+esc(f.n)+"</span><b>+"+f.p+"</b></div>"+tlk(f)});
+  FIJ.forEach(function(f){var on=d.t.indexOf(f.id)>-1;h+='<div class="it'+(on?" on":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+f.id+'"><span class="ck">'+(on?"✓":"")+'</span>'+phImg("t_"+f.id,"ph")+'<span class="t">'+esc(f.n)+"</span><b>+"+f.p+"</b></div>"+tlk(f)});
   h+='<div class="mu">Cumplir todos los fijos: +5 y suma racha. Con 3 días seguidos, las tareas valen x1,5.</div>';
   h+="<h2>Hoy toca ("+nv+"/"+MAXV+")</h2>";
-  VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span><span class="t">'+esc(v.n)+"</span><b>+"+v.p+"</b></div>"+tlk(v)});
-  h+='<div class="ag"><input id="nt" type="text" maxlength="40" placeholder="Nueva actividad (nombre)" aria-label="Nombre de la nueva actividad"><input id="np" type="number" min="0" value="2" aria-label="Puntos" style="width:70px;flex:none"><button class="pr" style="width:auto" data-a="addt">+ Añadir</button></div><div class="mu">Se añade a «Hoy toca». Con ✎ Editar le pones los vídeos.</div>';
+  VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span>'+phImg("t_"+v.id,"ph")+'<span class="t">'+esc(v.n)+"</span><b>+"+v.p+"</b></div>"+tlk(v)});
+  h+='<div class="ag"><input id="nt" type="text" maxlength="40" placeholder="Nueva actividad (nombre)" aria-label="Nombre de la nueva actividad"><input id="np" type="number" min="0" value="2" aria-label="Puntos" style="width:70px;flex:none"><button class="pr" style="width:auto" data-a="addt">+ Añadir</button></div><div class="mu">Se añade a «Hoy toca». Con ✎ Editar le pones foto y vídeos.</div>';
   if(Object.keys(S.th).length||S.ct.some(function(c){return c.h}))h+='<button class="sm" style="margin-top:8px" data-a="rest">↺ Recuperar actividades quitadas</button>';
   if(hid(selG))selG=firstVis();h+="<h2>Gestos</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
-  var gv=lks(selG).filter(okUrl);gv.forEach(function(w,j){h+='<a class="vl" href="'+esc(w)+'" target="_blank" rel="noopener">▶ Ver vídeo'+(gv.length>1?" "+(j+1):" del gesto")+'</a>'});h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
+  h+=phImg("g"+selG,"phb");var gv=lks(selG).filter(okUrl);gv.forEach(function(w,j){h+='<a class="vl" href="'+esc(w)+'" target="_blank" rel="noopener">▶ Ver vídeo'+(gv.length>1?" "+(j+1):" del gesto")+'</a>'});h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
   var fb=(!c.fd[selG]||cur<c.fd[selG])?FIRST:0;h+='<div class="pv">+'+(st(selG)*MULT[selP]+fb)+" pts"+(fb?' <span class="mu">(incluye +'+FIRST+' por primera vez)</span>':"")+"</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
   d.g.forEach(function(e,i){var f1=c.fi[cur+"#"+i]?FIRST:0;h+='<div class="it" style="cursor:default"><span class="t">'+esc(allG()[e.g])+' <span class="mu">'+PL[e.p]+(f1?' · ¡1ª vez! +'+FIRST:'')+'</span></span><b>+'+(st(e.g)*MULT[e.p]+f1)+'</b><button class="sm" data-a="delg" data-i="'+i+'" aria-label="Quitar">✕</button></div>'});
   h+='<h2>Nota del día</h2><textarea data-a="nota" data-i="'+cur+'" rows="2" maxlength="200" placeholder="¿Qué he mejorado hoy? ¿Qué haré mejor mañana?" aria-label="Nota del día">'+esc(S.nt[cur]||"")+'</textarea><div class="mu">Opcional. Se guarda sola y se ve también en la pestaña Semana.</div>';
@@ -267,11 +277,11 @@ function render(){
     h+='<div class="it" tabindex="0" role="button" data-a="wgo" data-i="'+w+'"'+(w===wcur?' style="border-color:var(--ac)"':'')+'><span class="t">'+fdate(w)+' – '+fdate(addD(w,6))+(fn?"":' <span class="mu">en curso</span>')+'<br><span class="mu">L '+ds7.join(" · ")+' D</span></span><span style="font-size:22px">'+(medalOf(tt)||"")+'</span><b>'+tt+'</b></div>'})
   }
  }else if(tab==="ges"){
-  h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. La primera vez que apuntes un gesto ganas +5 pts extra. Con ✎ cambias el nombre y con ✕ lo quitas (los puntos ya apuntados se mantienen). Debajo puedes pegar los enlaces de sus vídeos (con «+ Otro vídeo» añades más).</div><div style=\"height:8px\"></div>";
+  h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. La primera vez que apuntes un gesto ganas +5 pts extra. Con ✎ cambias el nombre y con ✕ lo quitas (los puntos ya apuntados se mantienen). Con 📷 le pones una foto. Debajo puedes pegar los enlaces de sus vídeos (con «+ Otro vídeo» añades más).</div><div style=\"height:8px\"></div>";
   allG().forEach(function(g,i){if(hid(i))return;
    if(editG===i)h+='<div class="ag"><input id="eg" type="text" maxlength="40" value="'+esc(g)+'" aria-label="Nuevo nombre del gesto"><button class="sm pr" style="width:auto" data-a="saveg" data-i="'+i+'">Guardar</button><button class="sm" data-a="noeg">No</button></div>';
-   else h+='<div class="it" data-a="star" data-i="'+i+'"><span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";
-   h+=lkRows(i,g)+'<div class="lk"><button class="sm" data-a="addlk" data-i="'+i+'">+ Otro vídeo</button>'+(pendG===i?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Sí</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="editg" data-i="'+i+'" aria-label="Editar gesto">✎</button><button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>')+"</div>"});
+   else h+='<div class="it" data-a="star" data-i="'+i+'">'+phImg("g"+i,"ph")+'<span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";
+   h+=lkRows(i,g)+'<div class="lk"><button class="sm" data-a="addlk" data-i="'+i+'">+ Otro vídeo</button><label class="sm bt">'+(PH["g"+i]?"📷 Cambiar":"📷 Foto")+'<input type="file" accept="image/*" data-ph="g'+i+'" hidden></label>'+(PH["g"+i]?'<button class="sm" data-a="delph" data-i="g'+i+'" aria-label="Quitar foto">🗑</button>':"")+(pendG===i?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Sí</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="editg" data-i="'+i+'" aria-label="Editar gesto">✎</button><button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>')+"</div>"});
   h+='<h2>Añadir gesto</h2><div class="ag"><input id="ng" type="text" maxlength="40" placeholder="Nombre del nuevo gesto" aria-label="Nombre del nuevo gesto"><button class="pr" style="width:auto" data-a="addgest">+ Añadir</button></div><div class="mu">Aparecerá en esta lista y en el desplegable de Hoy, con su casilla de enlace.</div>';
   h+='<div class="mu" style="margin-top:12px">Multiplicadores: cole y otros x1, entreno x2, partido x3.</div>';
  }else{
@@ -316,6 +326,7 @@ function act(a,i){
  else if(a==="el"){editL=i;pendT=null}
  else if(a==="okl"){var kk={};document.querySelectorAll('input[data-a="lk"]').forEach(function(t){kk[t.dataset.i]=1});Object.keys(kk).forEach(function(q){colL(q)});editL=null;pendT=null}
  else if(a==="addlk"){XL[i]=(XL[i]||0)+1}
+ else if(a==="delph"){phDel(i)}
  else if(a==="delt")pendT=i;
  else if(a==="not")pendT=null;
  else if(a==="yest"){var ci=S.ct.filter(function(c){return c.id===i})[0];if(ci)ci.h=1;else S.th[i]=1;pendT=null;editL=null}
@@ -330,7 +341,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id=
  if(e.key==="Enter"&&e.target.id==="eg"){e.preventDefault();act("saveg",editG);return}
  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("it")&&e.target.dataset.a){e.preventDefault();act(e.target.dataset.a,e.target.dataset.i)}});
 document.addEventListener("change",function(e){var t=e.target;
- if(t.id==="sg"){selG=+t.value;render()}
+ if(t.dataset&&t.dataset.ph){phFile(t.dataset.ph,t.files&&t.files[0]);t.value=""}
+ else if(t.id==="sg"){selG=+t.value;render()}
  else if(t.dataset.a==="lk"){colL(t.dataset.i);save();if(t.dataset.i.indexOf("t_")!==0)render()}
  else if(t.dataset.a==="nota"){var tx=t.value.trim();if(tx)S.nt[t.dataset.i]=tx.slice(0,200);else delete S.nt[t.dataset.i];save()}
  else if(t.dataset.a==="tn"){var nv3=t.value.trim();if(nv3)S.tn[t.dataset.i]=nv3;else delete S.tn[t.dataset.i];save()}
@@ -341,7 +353,7 @@ document.addEventListener("change",function(e){var t=e.target;
 var lkT=null;
 ["paste","blur","focusout"].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;setTimeout(function(){if(t&&t.dataset&&t.dataset.a==="lk"){colL(t.dataset.i);save()}},50)},true)});
 document.addEventListener("input",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.a==="lk"){colL(t.dataset.i);clearTimeout(lkT);lkT=setTimeout(function(){save()},500)}});
-document.addEventListener("visibilitychange",function(){if(document.hidden){var ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&ae.dataset&&ae.dataset.a)ae.blur()}else pullCloud()});
+document.addEventListener("visibilitychange",function(){if(document.hidden){var ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&ae.dataset&&ae.dataset.a)ae.blur()}else{pullCloud();if(Date.now()-phT>30000)phLoad()}});
 setInterval(pullCloud,6000);
 var MSG=["¿Estás preparado para lograr tu sueño?","Los cracks se hacen entrenando cuando nadie mira.","Hoy, un poquito mejor que ayer. ¡Vamos!","Cada regate empieza con un intento. ¡Atrévete!","El talento abre la puerta; el esfuerzo te hace entrar.","Pequeños pasos cada día, grandes sueños.","Un crack no se rinde: se levanta y lo vuelve a intentar.","Tu futuro se entrena hoy.","La constancia es lo que separa a los mejores.","¿Listo para sumar puntos y subir de nivel?"];
 function welcome(){
@@ -357,6 +369,6 @@ function welcome(){
  var b=document.getElementById("wb");if(b)b.focus();
 }
 render();
-pullCloud();
+pullCloud();phLoad();
 welcome();
 </script></body></html>
