@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Crack Tracker</title>
-<meta name="claude:search" content="App de puntos para motivar a un niño con sus rutinas de entrenamiento de fútbol. Se marcan tareas diarias, se apuntan gestos técnicos con estrellas y según dónde se hacen (cole, entreno, partido), y se canjean premios. Aspecto de pizarra de entrenador en verde césped.">
+<meta name="claude:search" content="App de puntos para motivar a un niño con sus rutinas de entrenamiento de fútbol. Se marcan tareas diarias, se apuntan regates con estrellas y según dónde se hacen (cole, entreno, partido), y se canjean premios. Aspecto de pizarra de entrenador en verde césped.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
@@ -35,6 +35,7 @@ select,input,textarea{font:inherit;color:var(--tx);background:var(--card);border
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--bd);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
 .tabs button{flex:1;font-weight:600;padding:10px 2px;font-size:14px}.tabs button.sel{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .pm{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.pm summary{cursor:pointer;list-style:none}.pm summary::-webkit-details-marker{display:none}.pm summary .mu::after{content:"  ▸ Ver detalle";color:var(--ac);font-weight:700}.pm[open] summary .mu::after{content:"  ▾ Cerrar"}
 .pm h3{font:700 26px/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-serif;margin:0 0 2px}
 .notas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .nota{background:var(--ac2);border-radius:12px;padding:10px 6px;text-align:center}
@@ -287,7 +288,7 @@ function render(){
  var nx=LV[lv+1],pct=nx?Math.min(100,Math.round((wtot-LV[lv][0])/(nx[0]-LV[lv][0])*100)):100;
  var today=ds(new Date()),sk=(c.last&&(c.last.k===today||c.last.k===addD(today,-1)))?c.last.s:0;
  $("#top").innerHTML='<div class="row"><div><div class="mu">Nivel · semana '+fdate(mw)+'</div><div class="lv">'+(LV[lv][2]?LV[lv][2]+' ':'')+LV[lv][1]+'</div></div><div class="big">'+av+'<small> pts</small></div></div><div class="bar"><i style="width:'+pct+'%"></i></div><div class="mu">'+(nx?"Faltan "+(nx[0]-wtot)+" para "+nx[1]:"Nivel máximo")+" · Reinicio el lunes · Racha: "+sk+" días</div>";
- $("#tabs").innerHTML=[["hoy","Hoy"],["sem","Semana"],["ges","Gestos"],["par","Partidos"],["pre","Premios"]].map(function(t){return '<button data-a="tab" data-i="'+t[0]+'" class="'+(tab===t[0]?"sel":"")+'">'+t[1]+"</button>"}).join("");
+ $("#tabs").innerHTML=[["hoy","Hoy"],["sem","Semana"],["ges","Regates"],["par","Partidos"],["pre","Premios"]].map(function(t){return '<button data-a="tab" data-i="'+t[0]+'" class="'+(tab===t[0]?"sel":"")+'">'+t[1]+"</button>"}).join("");
  var h="";
  if(tab==="hoy"){
   var d=S.days[cur]||{t:[],g:[]},nv=d.t.filter(isVar).length;
@@ -300,9 +301,9 @@ function render(){
   VAR.forEach(function(v){var on=d.t.indexOf(v.id)>-1,dis=!on&&nv>=MAXV;h+='<div class="it'+(on?" on":"")+(dis?" dis":"")+'" tabindex="0" role="checkbox" aria-checked="'+on+'" data-a="t" data-i="'+v.id+'"><span class="ck">'+(on?"✓":"")+'</span>'+phImg("t_"+v.id,"ph")+'<span class="t">'+esc(v.n)+"</span><b>+"+v.p+"</b>"+tact(v)+"</div>"+tlk(v)});
   h+='<div class="ag"><input id="nt" type="text" maxlength="40" placeholder="Nueva actividad (nombre)" aria-label="Nombre de la nueva actividad"><input id="np" type="number" min="0" value="2" aria-label="Puntos" style="width:70px;flex:none"><button class="pr" style="width:auto" data-a="addt">+ Añadir</button></div><div class="mu">Se añade a «Hoy toca». Con ✎ le pones foto y vídeos.</div>';
   if(Object.keys(S.th).length||S.ct.some(function(c){return c.h}))h+='<button class="sm" style="margin-top:8px" data-a="rest">↺ Recuperar actividades quitadas</button>';
-  if(hid(selG))selG=firstVis();h+="<h2>Gestos</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
-  h+=phImg("g"+selG,"phb");var gv=lks(selG).filter(okUrl);gv.forEach(function(w,j){h+='<a class="vl" href="'+esc(w)+'" target="_blank" rel="noopener">▶ Ver vídeo'+(gv.length>1?" "+(j+1):" del gesto")+'</a>'});h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
-  var fb=(!c.fd[selG]||cur<c.fd[selG])?FIRST:0;h+='<div class="pv">+'+(st(selG)*MULT[selP]+fb)+" pts"+(fb?' <span class="mu">(incluye +'+FIRST+' por primera vez)</span>':"")+"</div><button class=\"pr\" data-a=\"addg\">Apuntar gesto</button>";
+  if(hid(selG))selG=firstVis();h+="<h2>Regates</h2><select id=\"sg\">"+allG().map(function(g,i){if(hid(i))return"";return '<option value="'+i+'"'+(i===selG?" selected":"")+">"+esc(g)+"  "+stars(st(i))+"</option>"}).join("")+"</select>";
+  h+=phImg("g"+selG,"phb");var gv=lks(selG).filter(okUrl);gv.forEach(function(w,j){h+='<a class="vl" href="'+esc(w)+'" target="_blank" rel="noopener">▶ Ver vídeo'+(gv.length>1?" "+(j+1):" del regate")+'</a>'});h+='<div class="seg">'+Object.keys(PL).map(function(p){return '<button data-a="pl" data-i="'+p+'" class="'+(selP===p?"sel":"")+'">'+PL[p]+" x"+MULT[p]+"</button>"}).join("")+"</div>";
+  var fb=(!c.fd[selG]||cur<c.fd[selG])?FIRST:0;h+='<div class="pv">+'+(st(selG)*MULT[selP]+fb)+" pts"+(fb?' <span class="mu">(incluye +'+FIRST+' por primera vez)</span>':"")+"</div><button class=\"pr\" data-a=\"addg\">Apuntar regate</button>";
   d.g.forEach(function(e,i){var f1=c.fi[cur+"#"+i]?FIRST:0;h+='<div class="it" style="cursor:default"><span class="t">'+esc(allG()[e.g])+' <span class="mu">'+PL[e.p]+(f1?' · ¡1ª vez! +'+FIRST:'')+'</span></span><b>+'+(st(e.g)*MULT[e.p]+f1)+'</b><button class="sm" data-a="delg" data-i="'+i+'" aria-label="Quitar">✕</button></div>'});
   h+='<h2>Nota del día</h2><textarea data-a="nota" data-i="'+cur+'" rows="2" maxlength="200" placeholder="¿Qué he mejorado hoy? ¿Qué haré mejor mañana?" aria-label="Nota del día">'+esc(S.nt[cur]||"")+'</textarea><div class="mu">Opcional. Se guarda sola y se ve también en la pestaña Semana.</div>';
  }else if(tab==="sem"){
@@ -338,12 +339,12 @@ function render(){
     h+='<div class="it" tabindex="0" role="button" data-a="wgo" data-i="'+w+'"'+(w===wcur?' style="border-color:var(--ac)"':'')+'><span class="t">'+fdate(w)+' – '+fdate(addD(w,6))+(fn?"":' <span class="mu">en curso</span>')+'<br><span class="mu">L '+ds7.join(" · ")+' D</span></span><span style="font-size:22px">'+(medalOf(tt)||"")+'</span><b>'+tt+'</b></div>'})
   }
  }else if(tab==="ges"){
-  h+="<h2>Dificultad de cada gesto</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. La primera vez que apuntes un gesto ganas +5 pts extra. Con ✎ cambias el nombre y con ✕ lo quitas (los puntos ya apuntados se mantienen). Con 📷 le pones una foto. Debajo puedes pegar los enlaces de sus vídeos (con «+ Otro vídeo» añades más).</div><div style=\"height:8px\"></div>";
+  h+="<h2>Dificultad de cada regate</h2><div class=\"mu\">Toca las estrellas para cambiarlas (1, 2 o 3). Cada estrella vale 1 punto. La primera vez que apuntes un regate ganas +5 pts extra. Con ✎ cambias el nombre y con ✕ lo quitas (los puntos ya apuntados se mantienen). Con 📷 le pones una foto. Debajo puedes pegar los enlaces de sus vídeos (con «+ Otro vídeo» añades más).</div><div style=\"height:8px\"></div>";
   allG().forEach(function(g,i){if(hid(i))return;
-   if(editG===i)h+='<div class="ag"><input id="eg" type="text" maxlength="40" value="'+esc(g)+'" aria-label="Nuevo nombre del gesto"><button class="sm pr" style="width:auto" data-a="saveg" data-i="'+i+'">Guardar</button><button class="sm" data-a="noeg">No</button></div>';
+   if(editG===i)h+='<div class="ag"><input id="eg" type="text" maxlength="40" value="'+esc(g)+'" aria-label="Nuevo nombre del regate"><button class="sm pr" style="width:auto" data-a="saveg" data-i="'+i+'">Guardar</button><button class="sm" data-a="noeg">No</button></div>';
    else h+='<div class="it" data-a="star" data-i="'+i+'">'+phImg("g"+i,"ph")+'<span class="t">'+esc(g)+'</span><span class="st">'+stars(st(i))+"</span></div>";
-   h+=lkRows(i,g)+'<div class="lk"><button class="sm" data-a="addlk" data-i="'+i+'">+ Otro vídeo</button><label class="sm bt">'+(PH["g"+i]?"📷 Cambiar":"📷 Foto")+'<input type="file" accept="image/*" data-ph="g'+i+'" hidden></label>'+(PH["g"+i]?'<button class="sm" data-a="delph" data-i="g'+i+'" aria-label="Quitar foto">🗑</button>':"")+(pendG===i?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Sí</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="editg" data-i="'+i+'" aria-label="Editar gesto">✎</button><button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar gesto">✕</button>')+"</div>"});
-  h+='<h2>Añadir gesto</h2><div class="ag"><input id="ng" type="text" maxlength="40" placeholder="Nombre del nuevo gesto" aria-label="Nombre del nuevo gesto"><button class="pr" style="width:auto" data-a="addgest">+ Añadir</button></div><div class="mu">Aparecerá en esta lista y en el desplegable de Hoy, con su casilla de enlace.</div>';
+   h+=lkRows(i,g)+'<div class="lk"><button class="sm" data-a="addlk" data-i="'+i+'">+ Otro vídeo</button><label class="sm bt">'+(PH["g"+i]?"📷 Cambiar":"📷 Foto")+'<input type="file" accept="image/*" data-ph="g'+i+'" hidden></label>'+(PH["g"+i]?'<button class="sm" data-a="delph" data-i="g'+i+'" aria-label="Quitar foto">🗑</button>':"")+(pendG===i?'<span class="mu">¿Quitar?</span><button class="sm pr" style="width:auto" data-a="yesg" data-i="'+i+'">Sí</button><button class="sm" data-a="nog">No</button>':'<button class="sm" data-a="editg" data-i="'+i+'" aria-label="Editar regate">✎</button><button class="sm" data-a="delgest" data-i="'+i+'" aria-label="Quitar regate">✕</button>')+"</div>"});
+  h+='<h2>Añadir regate</h2><div class="ag"><input id="ng" type="text" maxlength="40" placeholder="Nombre del nuevo regate" aria-label="Nombre del nuevo regate"><button class="pr" style="width:auto" data-a="addgest">+ Añadir</button></div><div class="mu">Aparecerá en esta lista y en el desplegable de Hoy, con su casilla de enlace.</div>';
   h+='<div class="mu" style="margin-top:12px">Multiplicadores: cole y otros x1, entreno x2, partido x3.</div>';
  }else if(tab==="par"){
   var fmt=function(v){return v===null||v===undefined||v===""?"–":Number(v).toFixed(1).replace(".",",")};
@@ -352,7 +353,7 @@ function render(){
    var guardadas=(S.np&&S.np[p.id])||{};
    var nAita=guardadas.aita!==undefined?guardadas.aita:p.notaAita;
    var nIker=guardadas.iker!==undefined?guardadas.iker:p.notaIker;
-   h+='<div class="pm"><h3>'+esc(p.titulo)+'</h3><div class="mu">'+esc(p.parte)+' · dorsal 10 · mediocentro</div>';
+   h+='<details class="pm"><summary><h3>'+esc(p.titulo)+'</h3><div class="mu">'+esc(p.parte)+' · dorsal 10 · mediocentro · Nota de Muse '+fmt(p.notaMuse)+'</div></summary>';
    h+='<div class="notas"><div class="nota"><div class="mu">Nota de Muse</div><div class="nv">'+fmt(p.notaMuse)+'</div></div>';
    h+='<div class="nota"><div class="mu">Nota de aita</div><input data-a="pnota" data-i="'+p.id+':aita" type="number" min="0" max="10" step="0.5" inputmode="decimal" placeholder="–" value="'+(nAita===null||nAita===undefined?"":nAita)+'" aria-label="Nota de aita en '+esc(p.titulo)+'"></div>';
    h+='<div class="nota"><div class="mu">Mi nota</div><input data-a="pnota" data-i="'+p.id+':iker" type="number" min="0" max="10" step="0.5" inputmode="decimal" placeholder="–" value="'+(nIker===null||nIker===undefined?"":nIker)+'" aria-label="Nota de Iker en '+esc(p.titulo)+'"></div></div>';
@@ -376,7 +377,7 @@ function render(){
     h+='</ul>';
    }
    if(p.yt)h+='<div style="margin-top:12px"><a class="vl" href="https://youtu.be/'+p.yt+'" target="_blank" rel="noopener">▶ Ver el partido en YouTube</a></div>';
-   h+='</div>';
+   h+='</details>';
   });
   h+='<div class="mu">Las cifras son las jugadas confirmadas en el vídeo: puede haber alguna más que la cámara no dejó ver. Lo importante es seguir creciendo partido a partido. 💪</div>';
  }else{
