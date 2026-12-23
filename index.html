@@ -349,6 +349,18 @@ function render(){
  }else if(tab==="par"){
   var fmt=function(v){return v===null||v===undefined||v===""?"–":Number(v).toFixed(1).replace(".",",")};
   h+="<h2>⚽ Mis partidos</h2><div class=\"mu\" style=\"margin-bottom:12px\">Tus partidos analizados, crack. Tres notas en cada uno: la de Muse, la de aita y la tuya. ¿Coinciden? Las de aita y la tuya se escriben en las casillas y se guardan solas.</div>";
+
+  (function(){var ps=PARTIDOS.filter(function(p){return typeof p.notaMuse==="number"});if(ps.length>1){
+   var W=320,H=170,L=26,R=10,T=16,B=30,pw=W-L-R,ph=H-T-B,n=ps.length;
+   var X=function(i){return L+(n===1?pw/2:i*pw/(n-1))},Y=function(v){return T+ph-v/10*ph};
+   var g='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolución de notas por partido">';
+   [5,7,9].forEach(function(v){g+='<line class="gl" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="4" y="'+(Y(v)+4)+'">'+v+'</text>'});
+   g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/>';
+   g+='<polyline class="ln" points="'+ps.map(function(p,i){return X(i)+","+Y(p.notaMuse)}).join(" ")+'"/>';
+   ps.forEach(function(p,i){g+='<circle class="pt" cx="'+X(i)+'" cy="'+Y(p.notaMuse)+'" r="4"/><text x="'+X(i)+'" y="'+(Y(p.notaMuse)-8)+'" text-anchor="middle">'+fmt(p.notaMuse)+'</text><text x="'+X(i)+'" y="'+(H-14)+'" text-anchor="middle">'+esc(p.titulo.split(" ")[0])+'</text><text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle">'+esc(p.parte.replace(" parte","").replace("Partido completo",""))+'</text>'});
+   g+='</svg>';
+   h+='<h2 style="font-size:19px;margin:4px 0 6px">📈 Evolución de la temporada</h2><div class="bx" style="padding:10px;margin-bottom:14px">'+g+'<div class="mu">Nota de Muse en cada partido analizado.</div></div>';
+  }})();
   PARTIDOS.forEach(function(p){
    var guardadas=(S.np&&S.np[p.id])||{};
    var nAita=guardadas.aita!==undefined?guardadas.aita:p.notaAita;
